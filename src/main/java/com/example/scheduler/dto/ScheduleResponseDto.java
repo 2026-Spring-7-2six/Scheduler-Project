@@ -17,7 +17,7 @@ import lombok.Getter;
     "updatedAt"
 })
 public class ScheduleResponseDto {
-    private final int id;
+    private final Integer id;
     private final String title;
     private final String content;
     private final String author;

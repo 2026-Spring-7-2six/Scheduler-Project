@@ -25,7 +25,7 @@ import lombok.NoArgsConstructor;
 public class Schedule {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Integer id;
     @Column(length = 100, nullable = false)
     private String title;
     @Column(nullable = false)
