@@ -47,4 +47,13 @@ public class Schedule {
         this.author = author;
         this.password = password;
     }
+
+    public void update(String title, String author) {
+        if (title != null && !title.isBlank()) {
+            this.title = title;
+        }
+        if (author != null && !author.isBlank()) {
+            this.author = author;
+        }
+    }
 }

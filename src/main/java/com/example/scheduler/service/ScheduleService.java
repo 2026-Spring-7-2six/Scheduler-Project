@@ -6,8 +6,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.scheduler.dto.ScheduleCreateRequestDto;
+import com.example.scheduler.dto.ScheduleDeleteRequestDto;
 import com.example.scheduler.dto.ScheduleResponseDto;
+import com.example.scheduler.dto.ScheduleUpdateRequestDto;
 import com.example.scheduler.entity.Schedule;
+import com.example.scheduler.exception.InvalidPasswordException;
+import com.example.scheduler.exception.ScheduleNotFoundException;
 import com.example.scheduler.repository.ScheduleRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -33,14 +37,43 @@ public class ScheduleService {
 
     @Transactional(readOnly = true)
     public ScheduleResponseDto getSchedule(Integer id) {
-        Schedule schedule = scheduleRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("해당 일정이 존재하지 않습니다. ID: " + id));
+        Schedule schedule = findScheduleById(id);
         return new ScheduleResponseDto(schedule);
+    }    
+
+    @Transactional
+    public ScheduleResponseDto updateSchedule(Integer id, ScheduleUpdateRequestDto requestDto) {
+        Schedule schedule = findScheduleById(id);
+        validatePassword(schedule, requestDto.getPassword());
+
+        schedule.update(requestDto.getTitle(), requestDto.getAuthor());
+        scheduleRepository.flush();
+        return new ScheduleResponseDto(schedule);
+    }
+
+    @Transactional
+    public void deleteSchedule(Integer id, ScheduleDeleteRequestDto requestDto) {
+        Schedule schedule = findScheduleById(id);
+        validatePassword(schedule, requestDto.getPassword());
+
+        scheduleRepository.delete(schedule);
+        return;
     }
 
     private List<ScheduleResponseDto> toDtoList(List<Schedule> schedules) {
         return schedules.stream()
                 .map(schedule -> new ScheduleResponseDto(schedule))
                 .toList();
+    }
+
+    private Schedule findScheduleById(Integer id) {
+        return scheduleRepository.findById(id)
+                .orElseThrow(() -> new ScheduleNotFoundException("해당 일정이 존재하지 않습니다. ID: " + id));
+    }
+
+    private void validatePassword(Schedule schedule, String inputPassword) {
+        if (!schedule.getPassword().equals(inputPassword)) {
+            throw new InvalidPasswordException("비밀번호가 일치하지 않습니다.");
+        }
     }
 }
