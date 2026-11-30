@@ -28,6 +28,11 @@ public class ScheduleService {
 
     @Transactional 
     public ScheduleResponseDto createSchedule(ScheduleCreateRequestDto requestDto) {
+        validateTitle(requestDto.getTitle());
+        validateContent(requestDto.getContent());
+        validateAuthor(requestDto.getAuthor());
+        validatePasswordInput(requestDto.getPassword());
+
         Schedule schedule = new Schedule (requestDto.getTitle(), requestDto.getContent(), requestDto.getAuthor(), requestDto.getPassword());
         
         return new ScheduleResponseDto(scheduleRepository.save(schedule));
@@ -52,6 +57,18 @@ public class ScheduleService {
 
     @Transactional
     public ScheduleResponseDto updateSchedule(Integer id, ScheduleUpdateRequestDto requestDto) {
+        validatePasswordInput(requestDto.getPassword());
+
+        if (requestDto.getTitle() == null && requestDto.getAuthor() == null) {
+            throw new IllegalArgumentException("수정할 제목 또는 작성자명을 하나 이상 입력해주세요.");
+        }
+        if (requestDto.getTitle() != null) {
+            validateTitle(requestDto.getTitle());
+        }
+        if (requestDto.getAuthor() != null) {
+            validateAuthor(requestDto.getAuthor());
+        }
+
         Schedule schedule = findScheduleById(id);
         validatePassword(schedule, requestDto.getPassword());
 
@@ -62,6 +79,8 @@ public class ScheduleService {
 
     @Transactional
     public void deleteSchedule(Integer id, ScheduleDeleteRequestDto requestDto) {
+        validatePasswordInput(requestDto.getPassword());
+
         Schedule schedule = findScheduleById(id);
         validatePassword(schedule, requestDto.getPassword());
 
@@ -83,6 +102,36 @@ public class ScheduleService {
     private void validatePassword(Schedule schedule, String inputPassword) {
         if (!schedule.getPassword().equals(inputPassword)) {
             throw new InvalidPasswordException("비밀번호가 일치하지 않습니다.");
+        }
+    }
+
+    private void validateTitle(String title) {
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("제목은 필수입니다.");
+        }
+        if (title.length() > 30) {
+            throw new IllegalArgumentException("제목은 30자 이내여야 합니다.");
+        }
+    }
+
+    private void validateContent(String content) {
+        if (content == null || content.isBlank()) {
+            throw new IllegalArgumentException("내용은 필수입니다.");
+        }
+        if (content.length() > 200) {
+            throw new IllegalArgumentException("내용은 200자 이내여야 합니다.");
+        }
+    }
+
+    private void validateAuthor(String author) {
+        if (author == null || author.isBlank()) {
+            throw new IllegalArgumentException("작성자명은 필수입니다.");
+        }
+    }
+
+    private void validatePasswordInput(String password) {
+        if (password == null || password.isBlank()) {
+            throw new IllegalArgumentException("비밀번호는 필수입니다.");
         }
     }
 }

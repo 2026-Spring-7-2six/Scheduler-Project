@@ -38,14 +38,14 @@ public class CommentService {
 
     private void validateComment(String content, String author, String password) {
         if (content == null || content.isBlank()) {
-            throw new IllegalArgumentException("내용을 입력해주세요.");
+            throw new IllegalArgumentException("댓글 내용은 필수입니다.");
+        }
+        if (content.length() > 100) {
+            throw new IllegalArgumentException("댓글 내용은 100자 이내여야 합니다.");
         }
 
         if (author == null || author.isBlank()) {
             throw new IllegalArgumentException("작성자명은 필수입니다.");
-        }
-        if (author.length() > 50) {
-            throw new IllegalArgumentException("작성자명은 50자를 초과할 수 없습니다.");
         }
 
         if (password == null || password.isBlank()) {
