@@ -1,12 +1,7 @@
 package com.example.scheduler.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-
-@Getter 
-@AllArgsConstructor 
-public class ScheduleUpdateRequestDto {
-    private String title;
-    private String author;
-    private String password;
-}
+public record ScheduleUpdateRequestDto (
+    String title,
+    String author,
+    String password
+) {}

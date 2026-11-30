@@ -21,7 +21,7 @@ public class CommentService {
 
     @Transactional 
     public CommentResponseDto createComment(CommentCreateRequestDto requestDto, Integer scheduleId) {
-        validateComment(requestDto.getContent(),requestDto.getAuthor(), requestDto.getPassword());
+        validateComment(requestDto.content(),requestDto.author(), requestDto.password());
         
         if(!scheduleRepository.existsById(scheduleId)) {
             throw new ScheduleNotFoundException("해당 일정이 존재하지 않습니다. ID: " + scheduleId);
@@ -31,7 +31,7 @@ public class CommentService {
             throw new MaxCommentLimitException("댓글은 최대 10개까지만 작성할 수 있습니다.");
         }
         
-        Comment comment = new Comment(requestDto.getContent(), requestDto.getAuthor(), requestDto.getPassword(), scheduleId);
+        Comment comment = new Comment(requestDto.content(), requestDto.author(), requestDto.password(), scheduleId);
         
         return new CommentResponseDto(commentRepository.save(comment));
     }

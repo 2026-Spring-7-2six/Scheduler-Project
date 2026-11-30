@@ -28,12 +28,12 @@ public class ScheduleService {
 
     @Transactional 
     public ScheduleResponseDto createSchedule(ScheduleCreateRequestDto requestDto) {
-        validateTitle(requestDto.getTitle());
-        validateContent(requestDto.getContent());
-        validateAuthor(requestDto.getAuthor());
-        validatePasswordInput(requestDto.getPassword());
+        validateTitle(requestDto.title());
+        validateContent(requestDto.content());
+        validateAuthor(requestDto.author());
+        validatePasswordInput(requestDto.password());
 
-        Schedule schedule = new Schedule (requestDto.getTitle(), requestDto.getContent(), requestDto.getAuthor(), requestDto.getPassword());
+        Schedule schedule = new Schedule (requestDto.title(), requestDto.content(), requestDto.author(), requestDto.password());
         
         return new ScheduleResponseDto(scheduleRepository.save(schedule));
     }
@@ -57,32 +57,32 @@ public class ScheduleService {
 
     @Transactional
     public ScheduleResponseDto updateSchedule(Integer id, ScheduleUpdateRequestDto requestDto) {
-        validatePasswordInput(requestDto.getPassword());
+        validatePasswordInput(requestDto.password());
 
-        if (requestDto.getTitle() == null && requestDto.getAuthor() == null) {
+        if (requestDto.title() == null && requestDto.author() == null) {
             throw new IllegalArgumentException("수정할 제목 또는 작성자명을 하나 이상 입력해주세요.");
         }
-        if (requestDto.getTitle() != null) {
-            validateTitle(requestDto.getTitle());
+        if (requestDto.title() != null) {
+            validateTitle(requestDto.title());
         }
-        if (requestDto.getAuthor() != null) {
-            validateAuthor(requestDto.getAuthor());
+        if (requestDto.author() != null) {
+            validateAuthor(requestDto.author());
         }
 
         Schedule schedule = findScheduleById(id);
-        validatePassword(schedule, requestDto.getPassword());
+        validatePassword(schedule, requestDto.password());
 
-        schedule.update(requestDto.getTitle(), requestDto.getAuthor());
+        schedule.update(requestDto.title(), requestDto.author());
         scheduleRepository.flush();
         return new ScheduleResponseDto(schedule);
     }
 
     @Transactional
     public void deleteSchedule(Integer id, ScheduleDeleteRequestDto requestDto) {
-        validatePasswordInput(requestDto.getPassword());
+        validatePasswordInput(requestDto.password());
 
         Schedule schedule = findScheduleById(id);
-        validatePassword(schedule, requestDto.getPassword());
+        validatePassword(schedule, requestDto.password());
 
         scheduleRepository.delete(schedule);
         return;
