@@ -5,13 +5,17 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.scheduler.dto.CommentResponseDto;
 import com.example.scheduler.dto.ScheduleCreateRequestDto;
 import com.example.scheduler.dto.ScheduleDeleteRequestDto;
 import com.example.scheduler.dto.ScheduleResponseDto;
 import com.example.scheduler.dto.ScheduleUpdateRequestDto;
+import com.example.scheduler.dto.ScheduleWithCommentsResponseDto;
+import com.example.scheduler.entity.Comment;
 import com.example.scheduler.entity.Schedule;
 import com.example.scheduler.exception.InvalidPasswordException;
 import com.example.scheduler.exception.ScheduleNotFoundException;
+import com.example.scheduler.repository.CommentRepository;
 import com.example.scheduler.repository.ScheduleRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -20,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor 
 public class ScheduleService {
     private final ScheduleRepository scheduleRepository;
+    private final CommentRepository commentRepository;
 
     @Transactional 
     public ScheduleResponseDto createSchedule(ScheduleCreateRequestDto requestDto) {
@@ -36,10 +41,14 @@ public class ScheduleService {
     }
 
     @Transactional(readOnly = true)
-    public ScheduleResponseDto getSchedule(Integer id) {
+    public ScheduleWithCommentsResponseDto getSchedule(Integer id) {
         Schedule schedule = findScheduleById(id);
-        return new ScheduleResponseDto(schedule);
-    }    
+        List<Comment> comments = commentRepository.findByScheduleIdOrderByUpdatedAtDesc(id);
+        List<CommentResponseDto> commentResponseDtos = comments.stream()
+                .map(comment -> new CommentResponseDto(comment))
+                .toList();
+        return new ScheduleWithCommentsResponseDto(schedule, commentResponseDtos);
+    }
 
     @Transactional
     public ScheduleResponseDto updateSchedule(Integer id, ScheduleUpdateRequestDto requestDto) {
